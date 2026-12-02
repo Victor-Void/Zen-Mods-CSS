@@ -1,8 +1,13 @@
 /* FIND BAR */
 findbar {
     --findbar-shift: 0px;
+    --findbar-radius: 6px;
+    --findbar-hover: color-mix(in srgb, currentColor 12%, transparent);
+    --findbar-active: color-mix(in srgb, currentColor 22%, transparent);
 
     display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
     position: fixed !important;
     top: 20px !important;
     left: 50% !important;
@@ -38,14 +43,30 @@ findbar {
 
 .findbar-container {
     flex: 1 !important;
+    align-items: center !important;
     height: max-content !important;
     margin: 0 !important;
+    /* default clips the match counter at narrow widths */
+    overflow: visible !important;
+}
+
+/* Input + prev/next share one row; gap keeps them apart instead of the
+   default per-button margins that leave the arrows glued to the input. */
+.findbar-textbox-wrapper {
+    flex: 1 !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-width: 0 !important;
 }
 
 .findbar-textbox {
+    flex: 1 1 18em !important;
+    height: 38px !important;
+    width: auto !important;
     min-width: 0 !important;
-    border-radius: 6px !important;
-    padding: 8px 12px !important;
+    box-sizing: border-box !important;
+    border-radius: var(--findbar-radius) !important;
+    padding: 0 12px !important;
     box-shadow: none !important;
     border: none !important;
     outline: none !important;
@@ -55,20 +76,58 @@ findbar {
 .findbar-find-previous,
 .findbar-find-next,
 .findbar-closebutton {
+    appearance: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 0 !important;
-    width: 38px !important;
-    height: 38px !important;
-    border-radius: 6px !important;
+    /* 30px icon target inside the 38px row: the hover fill stays clear of the
+       textbox instead of looking like a piece of it. */
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
     margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    border: none !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    -moz-context-properties: fill !important;
+    fill: var(--toolbarbutton-icon-fill) !important;
+    transition:
+        background-color 0.15s ease,
+        opacity 0.15s ease !important;
+
+    &:not([disabled]):hover {
+        background: var(--findbar-hover) !important;
+    }
+
+    &:not([disabled]):active {
+        background: var(--findbar-active) !important;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--focus-outline-color, currentColor) !important;
+        outline-offset: -2px !important;
+    }
+
+    &[disabled] {
+        opacity: 0.4 !important;
+    }
 }
 
-.findbar-find-previous {
-    margin-left: 6px !important;
-}
-
+/* Counter is a slot that always exists, so the bar does not jump in width
+   the moment a search term starts matching. */
 .found-matches {
+    flex-shrink: 0 !important;
     margin: 0 6px !important;
+    min-width: 6ch !important;
+    text-align: end !important;
+
+    &[hidden] {
+        display: block !important;
+        visibility: hidden !important;
+    }
 }
